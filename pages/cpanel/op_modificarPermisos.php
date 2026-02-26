@@ -97,41 +97,38 @@
 		echo "<input type='hidden' name='cmb_modulo' id='cmb_modulo' value='$modulo'/>";
 		echo "<input type='hidden' name='cmb_usuario' id='cmb_usuario' value='$usuario'/>";
 		if($datos=mysql_fetch_array($rs)){
-			//Desplegar los resultados de la consulta en una tabla
-			echo "				
-				<table cellpadding='5' width='100%'>      			
-				<tr>
-					<td colspan='4' align='center' class='titulo_etiqueta'>M&oacute;dulo <u><em>$departamento</em></u> - Permisos De <u><em>$usuario</em></u></td>
-				</tr>
+			//Desplegar los resultados de la consulta en una tabla compacta con switches
+			echo "
+				<div class='titulo_etiqueta' style='padding:10px 0;'>M&oacute;dulo <u><em>$departamento</em></u> - Permisos De <u><em>$usuario</em></u></div>
+				<table cellpadding='4' width='100%' class='tabla_frm'>
 					<tr>
-						<td class='nombres_columnas' align='center' colspan='2'>SECCI&Oacute;N</td>
-						<td class='nombres_columnas' align='center'>ACCESO<br>PERMITIDO/BLOQUEADO</td>
+						<td class='nombres_columnas' align='center' width='8%'>#</td>
+						<td class='nombres_columnas' align='left' width='62%'>SECCI&Oacute;N</td>
+						<td class='nombres_columnas' align='center' width='30%'>ACCESO</td>
 					</tr>";
-			$nom_clase = "renglon_gris";
+			$nom_clase = "renglon_blanco";
 			$cont = 1;
 			do{
+				$seccion = $datos["area"];
+				$permisoActivo = ($datos["estatus"]==1) ? " checked='checked'" : "";
+				$estadoTexto = ($datos["estatus"]==1) ? "Permitido" : "Bloqueado";
 				echo "<tr>
 						<td class='nombres_filas' align='center' width='5%'>$cont.-</td>
-						<td class='nombres_filas' align='center' width='60%'>".$datos["area"]."</td>
-						<td class='$nom_clase' align='center' width='35%'>";
-					//Verificar ESTATUS, si es igual a 1, mostrar opci�n de BLOQUEO, si es igual a 0, mostrar la de DESBLOQUEO
-					if ($datos["estatus"]==1){
-						?>
-						<img src="images/a-desbloqueo.png" width="50" height="50" border="0" title="Bloquear el Acceso a la Secci&oacute;n del M&oacute;dulo" onclick="bloquearAcceso(this);" id="img<?php echo $datos["area"];?>" name="img<?php echo $datos["area"];?>" style="cursor:pointer;"/>
-						<?php
-					}
-					else{
-						?>
-						<img src="images/a-bloqueo.png" width="50" height="50" border="0" title="Desbloquear el Acceso a la Secci&oacute;n del M&oacute;dulo" onclick="desbloquearAcceso(this);" id="img<?php echo $datos["area"];?>" name="img<?php echo $datos["area"];?>" style="cursor:pointer;"/>
-						<?php
-					}
-				echo "</td></tr>";
+						<td class='nombres_filas' align='left' width='60%'>".$seccion."</td>
+						<td class='$nom_clase' align='center' width='35%'>
+							<label class='switch_permiso'>
+								<input type='checkbox' data-seccion='".htmlspecialchars($seccion,ENT_QUOTES)."' onchange='togglePermiso(this);' $permisoActivo />
+								<span class='slider_permiso'></span>
+							</label>
+							<div class='estado_permiso'>$estadoTexto</div>
+						</td>
+					</tr>";
 				//Determinar el color del siguiente renglon a dibujar
 				$cont++;
 				if($cont%2==0)
-					$nom_clase = "renglon_blanco";
-				else
 					$nom_clase = "renglon_gris";
+				else
+					$nom_clase = "renglon_blanco";
 			}while($datos=mysql_fetch_array($rs));
 			echo "</table>";
 		}
